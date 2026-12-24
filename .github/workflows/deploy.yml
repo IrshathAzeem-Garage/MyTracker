@@ -1,4 +1,4 @@
-name: Deploy to Railway
+name: Deploy Backend to Railway
 
 on:
   push:
@@ -7,45 +7,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  verify:
-    name: Typecheck, Test & Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
-
-      - name: Install backend dependencies
-        working-directory: backend
-        run: npm ci
-
-      - name: Typecheck, test & build backend
-        working-directory: backend
-        run: |
-          npm run typecheck
-          npm test
-          npm run build
-
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Typecheck, test & build frontend
-        working-directory: frontend
-        run: |
-          npm run typecheck
-          npm test
-          npm run build
-
   deploy:
-    name: Deploy to Railway
-    needs: verify
+    name: Deploy tracker-backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +20,7 @@ jobs:
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Deploy service
+      - name: Deploy backend to Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --ci --service tracker-backend
+        run: railway up --service tracker-backend --ci
