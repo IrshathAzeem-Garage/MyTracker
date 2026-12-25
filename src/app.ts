@@ -9,6 +9,7 @@ import { auth } from './routes/auth.js';
 import { checkins } from './routes/checkins.js';
 import { goals } from './routes/goals.js';
 import { habits } from './routes/habits.js';
+import { medals } from './routes/medals.js';
 import { quits } from './routes/quits.js';
 
 export const app = express();
@@ -37,7 +38,7 @@ const api = Router();
 api.get('/health', (_req, res) => void res.json({ ok: true }));
 api.use(auth); // /api/auth/login is open; /api/me checks the token itself
 api.use(requireUser); // everything below needs a signed-in user
-api.use(habits, goals, quits, checkins);
+api.use(habits, goals, quits, checkins, medals);
 api.use((_req, res) => void res.status(404).json({ detail: 'Not found' }));
 
 app.use('/api', api);
